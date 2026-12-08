@@ -1,0 +1,146 @@
+.parcel-card {
+  overflow: hidden;
+  border: 1px solid #e4e9e3;
+  border-radius: 14px;
+  background: #fff;
+  color: #17251f;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.parcel-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.parcel-card__eyebrow {
+  margin: 0 0 5px;
+  color: #68756e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.parcel-card__tracking-id {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.parcel-card__status {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.parcel-card__status--booked {
+  color: #2457a6;
+  background: #e8f0ff;
+}
+
+.parcel-card__status--in-transit {
+  color: #a65313;
+  background: #fff0df;
+}
+
+.parcel-card__status--out-for-delivery {
+  color: #6841a5;
+  background: #f0e9ff;
+}
+
+.parcel-card__status--delivered {
+  color: #216944;
+  background: #e5f4e9;
+}
+
+.parcel-card__status--cancelled,
+.parcel-card__status--unknown {
+  color: #5f6662;
+  background: #edf0ed;
+}
+
+.parcel-card__details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 17px 22px;
+  border-top: 1px solid #edf0ec;
+  background: #fcfdfb;
+}
+
+.parcel-card__detail dt {
+  margin-bottom: 6px;
+  color: #68756e;
+  font-size: 11px;
+}
+
+.parcel-card__detail dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.parcel-card__express {
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: #87530c;
+  background: #fff1ce;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.parcel-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 22px;
+  border-top: 1px solid #edf0ec;
+}
+
+.parcel-card__cancel {
+  padding: 7px 11px;
+  border: 1px solid #e7caca;
+  border-radius: 7px;
+  color: #a33a3a;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.parcel-card__cancel:hover {
+  background: #fff5f5;
+}
+
+.parcel-card__cancel:focus-visible {
+  outline: 2px solid #a33a3a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .parcel-card__header {
+    padding: 17px;
+  }
+
+  .parcel-card__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 17px;
+  }
+
+  .parcel-card__footer {
+    padding: 11px 17px;
+  }
+}
