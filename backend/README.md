@@ -31,6 +31,26 @@ Set these in `backend/.env`:
 | PATCH | `/api/v1/parcels/:id/cancel` | Authenticated parcel owner |
 | PATCH | `/api/v1/parcels/:id/status` | Agent |
 
+## Hub cache response times
+
+Measure each `GET /api/v1/hubs` response time in Postman and record milliseconds:
+
+| Request | Cache MISS (ms) | Cache HIT (ms) |
+|---|---:|---:|
+| 1 | TBD | TBD |
+| 2 | TBD | TBD |
+| 3 | TBD | TBD |
+| Average | TBD | TBD |
+
+A lower average HIT time would indicate that caching reduces latency by avoiding MongoDB reads.
+
+## Scaling analysis
+
+With three backend instances, each `node-cache` has separate data, so one instance can serve stale hubs after another updates them.
+Redis provides a shared cache, keeping hub data consistent across all instances.
+An in-process `EventEmitter` only reaches listeners in its own instance; RabbitMQ shares parcel events between instances.
+Redis and RabbitMQ keep backend instances stateless by moving shared cache and messaging outside each process.
+
 ## Richardson Maturity Model
 
 **Level 2:** The API uses resource URLs, HTTP methods, and status codes.

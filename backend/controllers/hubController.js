@@ -1,8 +1,20 @@
+const NodeCache = require('node-cache')
 const Hub = require('../models/Hub')
+
+const cache = new NodeCache({ stdTTL: 60 })
 
 async function getHubs(req, res) {
   try {
-    const hubs = await Hub.find()
+    const cachedHubs = cache.get('hubs:all')
+
+    if (cachedHubs !== undefined) {
+      res.set('X-Cache', 'HIT')
+      return res.status(200).json(cachedHubs)
+    }
+
+    const hubs = await Hub.find().lean()
+    cache.set('hubs:all', hubs)
+    res.set('X-Cache', 'MISS')
     return res.status(200).json(hubs)
   } catch (error) {
     console.error('Failed to get hubs:', error)
@@ -23,6 +35,7 @@ async function toggleHubOperational(req, res) {
 
     hub.isOperational = !hub.isOperational
     await hub.save()
+    cache.del('hubs:all')
 
     return res.status(200).json(hub)
   } catch (error) {

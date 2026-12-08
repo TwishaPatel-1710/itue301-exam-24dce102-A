@@ -1,5 +1,7 @@
 const Parcel = require('../models/Parcel')
 const Hub = require('../models/Hub')
+const Customer = require('../models/Customer')
+const parcelEvents = require('../events/parcelEvents')
 
 const FLOW = [
   'booked',
@@ -23,6 +25,15 @@ async function createParcel(req, res) {
       })
     }
 
+    const customer = await Customer.findById(req.user.id).select('email').lean()
+
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Customer not found',
+      })
+    }
+
     const parcel = await Parcel.create({
       customerId: req.user.id,
       originHubId,
@@ -30,6 +41,12 @@ async function createParcel(req, res) {
       weightKg,
       serviceType,
       charge: Math.round(charge),
+    })
+
+    parcelEvents.emit('parcel-booked', {
+      trackingId: parcel.trackingId,
+      destinationCity: parcel.destinationCity,
+      customerEmail: customer.email,
     })
 
     return res.status(201).json({ success: true, parcel })
