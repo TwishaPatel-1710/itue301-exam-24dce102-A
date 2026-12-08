@@ -1,20 +1,47 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import './LoginPage.css'
 
 function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState('customer')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   const { login } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    setLoading(true)
+    setError('')
 
-    login({ email }, 'demo-token', role)
-    navigate('/my-parcels')
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/v1/auth/login`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
+        },
+      )
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.message || 'Unable to log in. Please try again.')
+        return
+      }
+
+      login(data.customer, data.token, data.customer.role)
+      navigate(data.customer.role === 'agent' ? '/agent' : '/my-parcels')
+    } catch {
+      setError('Unable to connect to the server. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -23,8 +50,14 @@ function LoginPage() {
         <p className="eyebrow">WELCOME TO SWIFTPARCEL</p>
         <h1>Log in to your account</h1>
         <p className="login-form__description">
-          Use any email and password to try the temporary demo login.
+          Sign in to manage your deliveries.
         </p>
+
+        {location.state?.registrationSuccess && (
+          <p className="login-form__success" role="status">
+            Registration successful. You can now log in.
+          </p>
+        )}
 
         <label className="login-form__field">
           <span>Email</span>
@@ -48,17 +81,19 @@ function LoginPage() {
           />
         </label>
 
-        <label className="login-form__field">
-          <span>Role (temporary testing)</span>
-          <select value={role} onChange={(event) => setRole(event.target.value)}>
-            <option value="customer">Customer</option>
-            <option value="agent">Agent</option>
-          </select>
-        </label>
+        {error && <p className="login-form__error" role="alert">{error}</p>}
 
-        <button className="button button-primary login-form__submit" type="submit">
-          Log in
+        <button
+          className="button button-primary login-form__submit"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? 'Signing in...' : 'Log in'}
         </button>
+
+        <p className="login-form__link">
+          Don&apos;t have an account? <Link to="/register">Register</Link>
+        </p>
       </form>
     </main>
   )

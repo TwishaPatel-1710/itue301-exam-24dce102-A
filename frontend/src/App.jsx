@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import BookParcelPage from './pages/BookParcelPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MyParcelsPage from './pages/MyParcelsPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel.jsx'))
 
@@ -14,6 +15,7 @@ function App() {
       <NavBar />
       <Routes>
         <Route path="/" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route
           path="/book"
           element={
