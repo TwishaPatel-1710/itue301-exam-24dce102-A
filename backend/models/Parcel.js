@@ -7,7 +7,7 @@ const parcelSchema = new mongoose.Schema(
       type: String,
       unique: true,
       required: true,
-      default: () => `SP${crypto.randomBytes(6).toString('hex').toUpperCase()}`,
+      default: () => `SP${Date.now()}${crypto.randomInt(100000, 1000000)}`,
     },
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -28,6 +28,7 @@ const parcelSchema = new mongoose.Schema(
     weightKg: {
       type: Number,
       required: true,
+      min: 0.01,
     },
     serviceType: {
       type: String,

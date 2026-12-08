@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import './BookParcelPage.css'
 
 function BookParcelPage() {
+  const [hubs, setHubs] = useState([])
+  const [hubsLoading, setHubsLoading] = useState(true)
+  const [hubError, setHubError] = useState('')
   const [formData, setFormData] = useState({
     originHubId: '',
     destinationCity: '',
@@ -14,6 +17,33 @@ function BookParcelPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const { token } = useAuth()
+
+  useEffect(() => {
+    async function loadHubs() {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/hubs`)
+        const data = await response.json()
+
+        if (!response.ok) {
+          setHubError(data.message || 'Unable to load hubs. Please try again.')
+          return
+        }
+
+        if (!Array.isArray(data)) {
+          setHubError('Unable to load hubs. Please try again.')
+          return
+        }
+
+        setHubs(data.filter((hub) => hub.isOperational))
+      } catch {
+        setHubError('Unable to load hubs. Please try again.')
+      } finally {
+        setHubsLoading(false)
+      }
+    }
+
+    loadHubs()
+  }, [])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -45,11 +75,13 @@ function BookParcelPage() {
         },
       )
 
+      const data = await response.json()
+
       if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`)
+        setError(data.message || 'Unable to book your parcel. Please try again.')
+        return
       }
 
-      const data = await response.json()
       const bookedParcel = data.parcel ?? data.data ?? data
 
       if (!bookedParcel.trackingId) {
@@ -75,14 +107,22 @@ function BookParcelPage() {
 
       <form className="book-parcel-form" onSubmit={handleSubmit}>
         <label className="book-parcel-form__field">
-          <span>Origin hub ID</span>
-          <input
+          <span>Origin hub</span>
+          <select
             name="originHubId"
-            type="text"
             value={formData.originHubId}
             onChange={handleChange}
             required
-          />
+          >
+            <option value="">
+              {hubsLoading ? 'Loading hubs...' : 'Select an origin hub'}
+            </option>
+            {hubs.map((hub) => (
+              <option key={hub._id} value={hub._id}>
+                {hub.name} - {hub.city}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label className="book-parcel-form__field">
@@ -124,12 +164,13 @@ function BookParcelPage() {
         <button
           className="button button-primary book-parcel-form__submit"
           type="submit"
-          disabled={loading}
+          disabled={loading || hubsLoading || hubs.length === 0}
         >
           {loading ? 'Booking...' : 'Book parcel'}
         </button>
       </form>
 
+      {hubError && <p className="book-parcel-error" role="alert">{hubError}</p>}
       {error && <p className="book-parcel-error" role="alert">{error}</p>}
 
       {submittedData && (

@@ -1,11 +1,11 @@
 const Parcel = require('../models/Parcel')
+const Hub = require('../models/Hub')
 
-const parcelStatuses = [
+const FLOW = [
   'booked',
   'in-transit',
   'out-for-delivery',
   'delivered',
-  'cancelled',
 ]
 
 async function createParcel(req, res) {
@@ -14,6 +14,15 @@ async function createParcel(req, res) {
   const charge = serviceType === 'express' ? baseCharge * 1.5 : baseCharge
 
   try {
+    const originHub = await Hub.findById(originHubId)
+
+    if (!originHub || !originHub.isOperational) {
+      return res.status(400).json({
+        success: false,
+        message: 'Origin hub does not exist or is not operational',
+      })
+    }
+
     const parcel = await Parcel.create({
       customerId: req.user.id,
       originHubId,
@@ -47,6 +56,9 @@ async function createParcel(req, res) {
 async function getMyParcels(req, res) {
   try {
     const parcels = await Parcel.find({ customerId: req.user.id })
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city')
+
     return res.status(200).json({ success: true, parcels })
   } catch (error) {
     console.error('Failed to get customer parcels:', error)
@@ -69,6 +81,13 @@ async function cancelParcel(req, res) {
       return res.status(403).json({ success: false, message: 'Not the parcel owner' })
     }
 
+    if (parcel.status !== 'booked') {
+      return res.status(400).json({
+        success: false,
+        message: 'Only booked parcels can be cancelled',
+      })
+    }
+
     parcel.status = 'cancelled'
     await parcel.save()
 
@@ -89,7 +108,7 @@ async function cancelParcel(req, res) {
 async function updateParcelStatus(req, res) {
   const { status } = req.body || {}
 
-  if (!parcelStatuses.includes(status)) {
+  if (!FLOW.includes(status)) {
     return res.status(400).json({ success: false, message: 'Invalid parcel status' })
   }
 
@@ -98,6 +117,15 @@ async function updateParcelStatus(req, res) {
 
     if (!parcel) {
       return res.status(404).json({ success: false, message: 'Parcel not found' })
+    }
+
+    const currentStatusIndex = FLOW.indexOf(parcel.status)
+
+    if (currentStatusIndex === -1 || status !== FLOW[currentStatusIndex + 1]) {
+      return res.status(400).json({
+        success: false,
+        message: 'Parcel status must move to the next step',
+      })
     }
 
     parcel.status = status
