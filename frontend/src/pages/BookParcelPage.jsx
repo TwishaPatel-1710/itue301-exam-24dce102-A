@@ -1,29 +1,68 @@
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext.jsx'
 import './BookParcelPage.css'
 
 function BookParcelPage() {
   const [formData, setFormData] = useState({
-    originHub: '',
+    originHubId: '',
     destinationCity: '',
     weightKg: '',
     serviceType: 'standard',
   })
   const [submittedData, setSubmittedData] = useState(null)
-
-  const { originHub, destinationCity, serviceType } = formData
-  const weightKg = Number(formData.weightKg) || 0
-  const baseCharge = 50 + (20 * weightKg)
-  const estimate = serviceType === 'express' ? baseCharge * 1.5 : baseCharge
-  const roundedEstimate = Math.round(estimate)
+  const [trackingId, setTrackingId] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const { token } = useAuth()
 
   function handleChange(event) {
     const { name, value } = event.target
     setFormData({ ...formData, [name]: value })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setSubmittedData({ ...formData })
+    setLoading(true)
+    setError('')
+    setTrackingId('')
+    setSubmittedData(null)
+
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/v1/parcels`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            originHubId: formData.originHubId,
+            destinationCity: formData.destinationCity,
+            weightKg: Number(formData.weightKg),
+            serviceType: formData.serviceType,
+          }),
+        },
+      )
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
+
+      const data = await response.json()
+      const bookedParcel = data.parcel ?? data.data ?? data
+
+      if (!bookedParcel.trackingId) {
+        throw new Error('Tracking ID was not returned')
+      }
+
+      setTrackingId(bookedParcel.trackingId)
+      setSubmittedData({ ...formData })
+    } catch {
+      setError('Unable to book your parcel. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -31,16 +70,16 @@ function BookParcelPage() {
       <div className="book-parcel-page__heading">
         <p className="eyebrow">SEND A PARCEL</p>
         <h1>Book a delivery</h1>
-        <p>Enter your parcel details to see an estimated charge.</p>
+        <p>Enter your parcel details to book a delivery.</p>
       </div>
 
       <form className="book-parcel-form" onSubmit={handleSubmit}>
         <label className="book-parcel-form__field">
-          <span>Origin hub</span>
+          <span>Origin hub ID</span>
           <input
-            name="originHub"
+            name="originHubId"
             type="text"
-            value={originHub}
+            value={formData.originHubId}
             onChange={handleChange}
             required
           />
@@ -51,7 +90,7 @@ function BookParcelPage() {
           <input
             name="destinationCity"
             type="text"
-            value={destinationCity}
+            value={formData.destinationCity}
             onChange={handleChange}
             required
           />
@@ -74,7 +113,7 @@ function BookParcelPage() {
           <span>Service type</span>
           <select
             name="serviceType"
-            value={serviceType}
+            value={formData.serviceType}
             onChange={handleChange}
           >
             <option value="standard">Standard</option>
@@ -82,22 +121,27 @@ function BookParcelPage() {
           </select>
         </label>
 
-        <p className="book-parcel-form__estimate">
-          Estimated charge: <strong>₹{roundedEstimate}</strong>
-        </p>
-
-        <button className="button button-primary book-parcel-form__submit" type="submit">
-          Review parcel details
+        <button
+          className="button button-primary book-parcel-form__submit"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? 'Booking...' : 'Book parcel'}
         </button>
       </form>
 
+      {error && <p className="book-parcel-error" role="alert">{error}</p>}
+
       {submittedData && (
         <section className="booking-review" aria-live="polite">
-          <h2>Entered parcel details</h2>
+          <h2>Parcel booked successfully</h2>
+          <p>
+            Tracking ID: <strong>{trackingId}</strong>
+          </p>
           <dl>
             <div>
               <dt>Origin hub</dt>
-              <dd>{submittedData.originHub}</dd>
+              <dd>{submittedData.originHubId}</dd>
             </div>
             <div>
               <dt>Destination city</dt>

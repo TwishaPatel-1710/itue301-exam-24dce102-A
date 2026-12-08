@@ -6,13 +6,14 @@ import './LoginPage.css'
 function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [role, setRole] = useState('customer')
   const { login } = useAuth()
   const navigate = useNavigate()
 
   function handleSubmit(event) {
     event.preventDefault()
 
-    login({ email }, 'demo-token', 'customer')
+    login({ email }, 'demo-token', role)
     navigate('/my-parcels')
   }
 
@@ -45,6 +46,14 @@ function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
             required
           />
+        </label>
+
+        <label className="login-form__field">
+          <span>Role (temporary testing)</span>
+          <select value={role} onChange={(event) => setRole(event.target.value)}>
+            <option value="customer">Customer</option>
+            <option value="agent">Agent</option>
+          </select>
         </label>
 
         <button className="button button-primary login-form__submit" type="submit">

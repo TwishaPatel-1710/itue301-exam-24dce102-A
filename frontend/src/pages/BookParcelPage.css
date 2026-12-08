@@ -65,25 +65,21 @@
   outline: 2px solid #176b4a22;
 }
 
-.book-parcel-form__estimate {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 14px 15px;
-  border-radius: 8px;
-  color: #405248;
-  background: #f2f7f0;
-  font-size: 14px;
-}
-
-.book-parcel-form__estimate strong {
-  color: #176b4a;
-  font-size: 18px;
-}
-
 .book-parcel-form__submit {
   grid-column: 1 / -1;
   border: 0;
   cursor: pointer;
+}
+
+.book-parcel-form__submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.book-parcel-error {
+  margin: 14px 0 0;
+  color: #a33a3a;
+  font-size: 14px;
 }
 
 .booking-review {
@@ -91,9 +87,19 @@
 }
 
 .booking-review h2 {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   font-size: 18px;
   letter-spacing: -0.5px;
+}
+
+.booking-review > p {
+  margin-bottom: 18px;
+  color: #405248;
+  font-size: 14px;
+}
+
+.booking-review > p strong {
+  color: #176b4a;
 }
 
 .booking-review dl {

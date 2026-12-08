@@ -40,7 +40,8 @@
   font-weight: 600;
 }
 
-.login-form__field input {
+.login-form__field input,
+.login-form__field select {
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
@@ -51,7 +52,8 @@
   font: inherit;
 }
 
-.login-form__field input:focus {
+.login-form__field input:focus,
+.login-form__field select:focus {
   border-color: #176b4a;
   outline: 2px solid #176b4a22;
 }
